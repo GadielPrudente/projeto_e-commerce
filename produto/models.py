@@ -3,6 +3,7 @@ from PIL import Image
 import os
 from django.conf import settings
 from django.db import models
+from django.utils.text import slugify
 
 
 class Produto(models.Model):
@@ -10,7 +11,7 @@ class Produto(models.Model):
     descricao_curta = models.CharField(max_length=150)
     descricao_longa = models.TextField()
     imagem = models.ImageField(upload_to='produto_imagem/%Y/%m',blank=True, null=True)
-    slug = models.SlugField(unique=True)
+    slug = models.SlugField(unique=True, blank=True, null=True)
     preco_marketing = models.FloatField()
     preco_marketing_promocional = models.FloatField(default=0)
     tipo = models.CharField(
@@ -20,6 +21,14 @@ class Produto(models.Model):
             ('V', 'Variação'),
             ('S', 'Simples'),
         ))
+
+    def get_preco_formatado(self):
+        return f' R$ {self.preco_marketing:.2f}'
+    get_preco_formatado.short_description = 'Preço'
+
+    def get_preco_promo_formatado(self):
+        return f' R$ {self.preco_marketing_promocional:.2f}'
+    get_preco_promo_formatado.short_description = 'Promo'
 
     @staticmethod
     def resize_image( img, new_width=800):
@@ -41,6 +50,11 @@ class Produto(models.Model):
         )
 
     def save(self, *args, **kwargs):
+
+        if not self.slug:
+            slug = f'{slugify(self.nome)}'
+            self.slug = slug
+
         super().save(*args, **kwargs)
 
         max_image_size = 800
