@@ -8,7 +8,7 @@ from django.http import HttpResponse
 class Pagar(View):
     ...
 
-class FecharPedido(View):
+class SalvarPedido(View):
     ...
 
 class Detalhe(View):
