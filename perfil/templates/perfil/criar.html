@@ -4,9 +4,16 @@
 {% block conteudo %}
 
 <div class="row">
-    <div class="col-lg">login</div>
+
+    {% if not request.user.is_authenticated %}
+        <div class="col-lg">login</div>
+    {% endif %}
+
+
     <div class="col-lg">
-        <h1>Cadastro</h1>
+        {% block titulocadastro %}
+            <h1>Cadastro</h1>
+        {% endblock titulocadastro %}
 
         <form action="" method="post">
             {% csrf_token %}
