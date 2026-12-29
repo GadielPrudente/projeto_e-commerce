@@ -12,6 +12,7 @@ class Perfil(models.Model):
     data_nascimento = models.DateField()
     cpf = models.CharField(max_length=11)
     endereco = models.CharField(max_length=255)
+    numero = models.CharField(max_length=5)
     complemento = models.CharField(max_length=30)
     bairro = models.CharField(max_length=30)
     cep = models.CharField(max_length=8)
