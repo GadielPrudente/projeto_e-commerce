@@ -1,5 +1,9 @@
+from typing import Any
+
+from django.db.models.query import QuerySet
 from django.shortcuts import render,redirect
-from django.views.generic import ListView
+from django.urls import reverse
+from django.views.generic import ListView, DetailView
 from django.views import View
 from django.http import HttpResponse
 from django.contrib import messages
@@ -8,8 +12,26 @@ from .models import Pedido, ItemPedido
 from utils import utils
 
 # Create your views here.
+class DispatchLoginRequired(View):
+    def dispatch(self, *args, **kwargs):
+        if not self.request.user.is_authenticated:
+            return redirect('perfil:criar')
 
-class Pagar(View):
+        return super().dispatch(*args, **kwargs)
+
+class Pagar(DispatchLoginRequired ,DetailView):
+    template_name = 'pedido/pagar.html'
+    model = Pedido
+    pk_url_kwarg = 'pk'
+    context_object_name = 'pedido'
+
+    def get_queryset(self, *args, **kwargs):
+        qs = super().get_queryset(*args, **kwargs)
+        qs = qs.filter(usuario=self.request.user)
+        return qs
+    
+
+class SalvarPedido(View):
     templat_name = 'pedido/pagar.html'
 
     def get(self, *args, **kwargs):
@@ -75,11 +97,11 @@ class Pagar(View):
         )
 
         del self.request.session['carrinho']
-        # return render(self.request, self.templat_name)
-        return redirect('pedido:lista')
-
-class SalvarPedido(View):
-    ...
+        return redirect(
+            reverse(
+                'pedido:pagar', kwargs={'pk': pedido.pk}
+            )
+        )
 
 class Detalhe(View):
     ...
